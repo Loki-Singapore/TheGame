@@ -147,7 +147,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 data class SettingsUiState(
     val apiKey: String = "",
     val baseUrl: String = "https://api.deepseek.com/",
-    val model: String = "deepseek-chat",
+    val model: String = "deepseek-v4-flash",
     val dialogueTemperature: Float = 1.0f,
     val dialogueMaxTokens: Int = 125000,
     val summaryTemperature: Float = 0.8f,

@@ -26,7 +26,7 @@ class AIService(
     private val apiService: DeepSeekApiService,
     private val streamingApiService: DeepSeekApiService,
     private val apiKey: String,
-    private val model: String = "deepseek-chat",
+    private val model: String = "deepseek-v4-flash",
     private val dialogueTemperature: Float = 0.8f,
     private val dialogueMaxTokens: Int = 2000,
     private val summaryTemperature: Float = 0.5f,
