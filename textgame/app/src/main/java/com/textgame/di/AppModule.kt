@@ -17,6 +17,7 @@ import com.textgame.data.remote.ai.AIService
 import com.textgame.data.remote.ai.DeepSeekApiService
 import com.textgame.data.repository.GameRepositoryImpl
 import com.textgame.data.seedream.SeedreamService
+import com.textgame.data.skill.SkillRepository
 import com.textgame.domain.repository.GameRepository
 import com.textgame.domain.usecase.CreateGameUseCase
 import com.textgame.domain.usecase.DeleteSessionUseCase
@@ -32,6 +33,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object AppModule {
+    private var appContext: Context? = null
     private var database: GameDatabase? = null
     private var gameRepository: GameRepository? = null
     private var aiService: AIService? = null
@@ -48,6 +50,7 @@ object AppModule {
     private var currentSettings: SettingsPreferences = SettingsPreferences.DEFAULTS
 
     fun initialize(context: Context) {
+        appContext = context.applicationContext
         if (database == null) {
             database = Room.databaseBuilder(
                 context.applicationContext,
@@ -168,7 +171,8 @@ object AppModule {
                 summaryTemperature = settings.summaryTemperature,
                 summaryMaxTokens = settings.summaryMaxTokens,
                 thinkingEnabled = settings.thinkingEnabled,
-                reasoningEffort = settings.reasoningEffort
+                reasoningEffort = settings.reasoningEffort,
+                skillRepository = appContext?.let { SkillRepository(it) }
             )
         }
         return aiService!!

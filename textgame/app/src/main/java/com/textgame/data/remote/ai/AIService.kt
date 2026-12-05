@@ -3,6 +3,7 @@ package com.textgame.data.remote.ai
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import com.textgame.data.audio.BgmTrack
+import com.textgame.data.skill.SkillRepository
 import com.textgame.domain.model.AIResponse
 import com.textgame.domain.model.AttributeCategory
 import com.textgame.domain.model.AttributeType
@@ -32,9 +33,37 @@ class AIService(
     private val summaryTemperature: Float = 0.5f,
     private val summaryMaxTokens: Int = 1000,
     private val thinkingEnabled: Boolean = false,
-    private val reasoningEffort: String = "high"
+    private val reasoningEffort: String = "high",
+    private val skillRepository: SkillRepository? = null
 ) {
     private val gson = Gson()
+
+    /**
+     * 写作 Skill 的完整原文提示；Skill 不存在时为 null。
+     * 只读取当前任务命中的 fiction 参考，符合 SKILL.md 的“按任务读取”规则。
+     */
+    private val writingSkillPrompt: String? by lazy {
+        val repository = skillRepository
+        if (repository == null) {
+            null
+        } else {
+            val skill = repository.invoke(
+                skillName = "human-writing",
+                references = listOf("references/fiction.md")
+            )
+            if (skill.isBlank()) {
+                null
+            } else {
+                buildString {
+                    appendLine("【写作 Skill · human-writing】")
+                    appendLine("以下 Skill 原文是本轮写作规范。当前任务是文字冒险游戏的虚构叙事，按 SKILL.md 的“按任务读取”规则读取 references/fiction.md，并遵守其中的虚构写作规则与成稿禁令。这是虚构创作：不需要查证现实材料，也不要向玩家追问材料或缩短篇幅，直接按 fiction 规则把剧情写出来。")
+                    appendLine("JSON 只是输出外壳，narrative、dialogue 和选项等字段的正文按本 Skill 写作；规则按其精神适用于你实际输出的语言。")
+                    appendLine()
+                    appendLine(skill)
+                }
+            }
+        }
+    }
 
     /**
      * 构建带思考模式参数的对话请求
@@ -833,7 +862,8 @@ class AIService(
             6. 每种类型的字段要求：NUMERIC必须包含minValue和maxValue且defaultValue在范围内；BOOLEAN的defaultValue必须是true/false；ENUM必须提供enumOptions数组且defaultValue必须是其中之一；TEXT的defaultValue为字符串；TABLE必须提供columns数组（每列含name和type，列type只能是NUMERIC/BOOLEAN/ENUM/TEXT，ENUM列需提供enumOptions），defaultValue为一组行对象数组（如[{"技能名":"基础剑术","等级":1}]），每行的字段名需与columns的name对应
             7. 至少生成5-8个属性，且至少包含三种不同的类型
             8. 你的整个回复只能是JSON
-        """.trimIndent() + "\n\n" + WritingSkill.worldPrompt +
+        """.trimIndent() +
+            (writingSkillPrompt?.let { "\n\n" + it } ?: "") +
             "\n\n再次强调：你的整个回复只能是纯JSON，不要输出任何写作说明或markdown标记。"
 
         val messages = listOf(
@@ -1027,8 +1057,10 @@ class AIService(
         appendLine("9. 推动剧情发展，每次回复都要有实质性的内容进展，给玩家提供充足的互动和选择空间。")
         appendLine("10. 叙述和描写要直白易懂，不用过于晦涩的辞藻，但要有画面感和感染力。")
         appendLine()
-        appendLine(WritingSkill.narrativePrompt)
-        appendLine()
+        writingSkillPrompt?.let {
+            appendLine(it)
+            appendLine()
+        }
         appendLine("【世界观设定】")
         appendLine("世界名称：${worldSetting.name}")
         appendLine("世界类型：${worldSetting.worldType}")
