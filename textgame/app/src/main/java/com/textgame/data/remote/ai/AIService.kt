@@ -833,7 +833,8 @@ class AIService(
             6. 每种类型的字段要求：NUMERIC必须包含minValue和maxValue且defaultValue在范围内；BOOLEAN的defaultValue必须是true/false；ENUM必须提供enumOptions数组且defaultValue必须是其中之一；TEXT的defaultValue为字符串；TABLE必须提供columns数组（每列含name和type，列type只能是NUMERIC/BOOLEAN/ENUM/TEXT，ENUM列需提供enumOptions），defaultValue为一组行对象数组（如[{"技能名":"基础剑术","等级":1}]），每行的字段名需与columns的name对应
             7. 至少生成5-8个属性，且至少包含三种不同的类型
             8. 你的整个回复只能是JSON
-        """.trimIndent()
+        """.trimIndent() + "\n\n" + WritingSkill.worldPrompt +
+            "\n\n再次强调：你的整个回复只能是纯JSON，不要输出任何写作说明或markdown标记。"
 
         val messages = listOf(
             ChatMessage(role = "system", content = systemPrompt),
@@ -1025,6 +1026,8 @@ class AIService(
         appendLine("8. 对话要自然流畅，符合角色身份，配合动作和表情一起呈现。")
         appendLine("9. 推动剧情发展，每次回复都要有实质性的内容进展，给玩家提供充足的互动和选择空间。")
         appendLine("10. 叙述和描写要直白易懂，不用过于晦涩的辞藻，但要有画面感和感染力。")
+        appendLine()
+        appendLine(WritingSkill.narrativePrompt)
         appendLine()
         appendLine("【世界观设定】")
         appendLine("世界名称：${worldSetting.name}")
