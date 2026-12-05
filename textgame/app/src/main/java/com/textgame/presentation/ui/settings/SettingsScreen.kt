@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
@@ -24,6 +27,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -41,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.textgame.R
@@ -58,6 +63,8 @@ fun SettingsScreen(
     var showSavedDialog by remember { mutableStateOf(false) }
     var showModelPicker by remember { mutableStateOf(false) }
     var showImageModelPicker by remember { mutableStateOf(false) }
+    var showSkillDialog by remember { mutableStateOf(false) }
+    var skillDraft by remember { mutableStateOf("") }
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
@@ -357,6 +364,75 @@ fun SettingsScreen(
 
             Divider(modifier = Modifier.padding(vertical = 16.dp))
 
+            // === 技能加载 ===
+            Text(stringResource(R.string.settings_skills_section), style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.settings_skills_section_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if (uiState.skills.isEmpty()) {
+                Text(
+                    stringResource(R.string.settings_skills_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                uiState.skills.forEach { skill ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(skill.name, style = MaterialTheme.typography.bodyMedium)
+                                if (skill.description.isNotBlank()) {
+                                    Text(
+                                        skill.description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = skill.enabled,
+                                onCheckedChange = { viewModel.updateSkillEnabled(skill.id, it) }
+                            )
+                            IconButton(onClick = { viewModel.removeSkill(skill.id) }) {
+                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedButton(
+                onClick = { showSkillDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(R.string.settings_skill_import))
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             // === 操作按钮 ===
             Button(
                 onClick = { viewModel.saveSettings() },
@@ -449,6 +525,49 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showImageModelPicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
+    if (showSkillDialog) {
+        AlertDialog(
+            onDismissRequest = { showSkillDialog = false },
+            title = { Text(stringResource(R.string.settings_skill_import)) },
+            text = {
+                Column {
+                    Text(
+                        stringResource(R.string.settings_skill_import_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = skillDraft,
+                        onValueChange = { skillDraft = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp),
+                        placeholder = { Text(stringResource(R.string.settings_skill_placeholder)) },
+                        maxLines = 12
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.addSkill(skillDraft)
+                        skillDraft = ""
+                        showSkillDialog = false
+                    },
+                    enabled = skillDraft.isNotBlank()
+                ) {
+                    Text(stringResource(R.string.add))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSkillDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             }

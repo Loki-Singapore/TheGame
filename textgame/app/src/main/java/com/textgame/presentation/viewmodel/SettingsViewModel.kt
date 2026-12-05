@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.textgame.data.local.SettingsManager
 import com.textgame.data.local.SettingsPreferences
 import com.textgame.di.AppModule
+import com.textgame.domain.model.GameSkill
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +35,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 reasoningEffort = settings.reasoningEffort,
                 imageApiKey = settings.imageApiKey,
                 imageBaseUrl = settings.imageBaseUrl,
-                imageModel = settings.imageModel
+                imageModel = settings.imageModel,
+                skills = settings.skills
             )
         }
     }
@@ -98,6 +100,21 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _uiState.value = _uiState.value.copy(imageModel = value)
     }
 
+    fun addSkill(raw: String) {
+        val skill = GameSkill.parse(raw) ?: return
+        _uiState.value = _uiState.value.copy(skills = _uiState.value.skills + skill)
+    }
+
+    fun updateSkillEnabled(id: String, enabled: Boolean) {
+        _uiState.value = _uiState.value.copy(
+            skills = _uiState.value.skills.map { if (it.id == id) it.copy(enabled = enabled) else it }
+        )
+    }
+
+    fun removeSkill(id: String) {
+        _uiState.value = _uiState.value.copy(skills = _uiState.value.skills.filterNot { it.id == id })
+    }
+
     fun saveSettings() {
         val state = _uiState.value
         val settings = SettingsPreferences(
@@ -112,7 +129,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             reasoningEffort = state.reasoningEffort,
             imageApiKey = state.imageApiKey,
             imageBaseUrl = state.imageBaseUrl,
-            imageModel = state.imageModel
+            imageModel = state.imageModel,
+            skills = state.skills
         )
         viewModelScope.launch {
             SettingsManager.saveSettings(getApplication(), settings)
@@ -139,7 +157,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             reasoningEffort = defaults.reasoningEffort,
             imageApiKey = defaults.imageApiKey,
             imageBaseUrl = defaults.imageBaseUrl,
-            imageModel = defaults.imageModel
+            imageModel = defaults.imageModel,
+            skills = defaults.skills
         )
     }
 }
@@ -159,5 +178,6 @@ data class SettingsUiState(
     val imageApiKey: String = "",
     val imageBaseUrl: String = "ark.ap-southeast.bytepluses.com",
     val imageModel: String = "doubao-seedream-4-0-250828",
+    val skills: List<GameSkill> = emptyList(),
     val saved: Boolean = false
 )

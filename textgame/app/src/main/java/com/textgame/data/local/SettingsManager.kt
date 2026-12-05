@@ -9,12 +9,16 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.google.gson.Gson
+import com.textgame.domain.model.GameSkill
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 object SettingsManager {
+
+    private val gson = Gson()
 
     private val API_KEY = stringPreferencesKey("api_key")
     private val BASE_URL = stringPreferencesKey("base_url")
@@ -30,6 +34,7 @@ object SettingsManager {
     private val IMAGE_API_KEY = stringPreferencesKey("image_api_key")
     private val IMAGE_BASE_URL = stringPreferencesKey("image_base_url")
     private val IMAGE_MODEL = stringPreferencesKey("image_model")
+    private val SKILLS = stringPreferencesKey("skills")
 
     val DEFAULTS = SettingsPreferences()
 
@@ -48,7 +53,8 @@ object SettingsManager {
                 reasoningEffort = prefs[REASONING_EFFORT] ?: DEFAULTS.reasoningEffort,
                 imageApiKey = prefs[IMAGE_API_KEY] ?: DEFAULTS.imageApiKey,
                 imageBaseUrl = prefs[IMAGE_BASE_URL] ?: DEFAULTS.imageBaseUrl,
-                imageModel = prefs[IMAGE_MODEL] ?: DEFAULTS.imageModel
+                imageModel = prefs[IMAGE_MODEL] ?: DEFAULTS.imageModel,
+                skills = prefs[SKILLS]?.let { decodeSkills(it) } ?: DEFAULTS.skills
             )
         }
     }
@@ -68,8 +74,13 @@ object SettingsManager {
             prefs[IMAGE_API_KEY] = settings.imageApiKey
             prefs[IMAGE_BASE_URL] = settings.imageBaseUrl
             prefs[IMAGE_MODEL] = settings.imageModel
+            prefs[SKILLS] = gson.toJson(settings.skills)
         }
     }
+
+    private fun decodeSkills(json: String): List<GameSkill> =
+        runCatching { gson.fromJson(json, Array<GameSkill>::class.java)?.toList().orEmpty() }
+            .getOrDefault(emptyList())
 
     suspend fun saveMusicEnabled(context: Context, enabled: Boolean) {
         context.dataStore.edit { prefs ->

@@ -156,6 +156,12 @@
     <string name="settings_saved_message">AI 设置已保存并生效。</string>
     <string name="settings_choose_model">选择模型</string>
     <string name="settings_choose_image_model">选择生图模型</string>
+    <string name="settings_skills_section">技能</string>
+    <string name="settings_skills_section_desc">加载 SKILL.md 技能。启用的技能会注入游戏主持人的提示词，并在场景匹配时于推理过程中被调用；技能不会改变 JSON 输出协议。</string>
+    <string name="settings_skills_empty">尚未加载任何技能。</string>
+    <string name="settings_skill_import">加载技能</string>
+    <string name="settings_skill_import_hint">粘贴 SKILL.md 内容（YAML frontmatter 提供 name/description，正文为指令）。没有 frontmatter 时，取第一个非空行作为技能名。</string>
+    <string name="settings_skill_placeholder">---\nname: my-skill\ndescription: ...\n---\n\n技能指令…</string>
 
     <!-- 游戏页 -->
     <string name="game_title_fallback">游戏中</string>

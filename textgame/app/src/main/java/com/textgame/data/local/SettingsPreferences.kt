@@ -1,5 +1,7 @@
 package com.textgame.data.local
 
+import com.textgame.domain.model.GameSkill
+
 data class SettingsPreferences(
     val apiKey: String = "",
     val baseUrl: String = "https://api.deepseek.com/",
@@ -14,7 +16,9 @@ data class SettingsPreferences(
     // 生图设置：使用 BytePlus Seedream 系列模型
     val imageApiKey: String = "",
     val imageBaseUrl: String = "ark.ap-southeast.bytepluses.com",
-    val imageModel: String = IMAGE_PRESET_MODELS.first()
+    val imageModel: String = IMAGE_PRESET_MODELS.first(),
+    // 用户加载的技能（对话生成时注入 system prompt）
+    val skills: List<GameSkill> = emptyList()
 ) {
     companion object {
         val PRESET_MODELS = listOf(

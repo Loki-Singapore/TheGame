@@ -156,6 +156,12 @@
     <string name="settings_saved_message">AI settings have been saved and applied.</string>
     <string name="settings_choose_model">Choose Model</string>
     <string name="settings_choose_image_model">Choose Image Model</string>
+    <string name="settings_skills_section">Skills</string>
+    <string name="settings_skills_section_desc">Load SKILL.md skills. Enabled skills are injected into the game master prompt and invoked in its reasoning when the scene matches; they never change the JSON output protocol.</string>
+    <string name="settings_skills_empty">No skills loaded yet.</string>
+    <string name="settings_skill_import">Load Skill</string>
+    <string name="settings_skill_import_hint">Paste a SKILL.md file (YAML frontmatter with name/description, body as instructions). Without frontmatter, the first non-empty line is used as the name.</string>
+    <string name="settings_skill_placeholder">---\nname: my-skill\ndescription: ...\n---\n\nSkill instructions…</string>
 
     <!-- Game screen -->
     <string name="game_title_fallback">In Game</string>

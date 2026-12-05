@@ -168,7 +168,8 @@ object AppModule {
                 summaryTemperature = settings.summaryTemperature,
                 summaryMaxTokens = settings.summaryMaxTokens,
                 thinkingEnabled = settings.thinkingEnabled,
-                reasoningEffort = settings.reasoningEffort
+                reasoningEffort = settings.reasoningEffort,
+                skills = settings.skills
             )
         }
         return aiService!!

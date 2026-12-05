@@ -7,6 +7,7 @@ import com.textgame.domain.model.AIResponse
 import com.textgame.domain.model.AttributeCategory
 import com.textgame.domain.model.AttributeType
 import com.textgame.domain.model.BackgroundSetting
+import com.textgame.domain.model.GameSkill
 import com.textgame.domain.model.GameState
 import com.textgame.domain.model.NPC
 import com.textgame.domain.model.Protagonist
@@ -32,7 +33,8 @@ class AIService(
     private val summaryTemperature: Float = 0.5f,
     private val summaryMaxTokens: Int = 1000,
     private val thinkingEnabled: Boolean = false,
-    private val reasoningEffort: String = "high"
+    private val reasoningEffort: String = "high",
+    private val skills: List<GameSkill> = emptyList()
 ) {
     private val gson = Gson()
 
@@ -989,6 +991,7 @@ class AIService(
         appendLine("29. 导演指令的优先级高于'顺从玩家'。玩家要求A，但导演指令要求B时，让世界以B的方式回应A，而不是忽略B满足A。这就是游戏感的来源——玩家不能完全掌控剧情。")
         appendLine("30. 若本轮导演指令为无指令占位（即没有强制戏剧指令），正常推进剧情即可，但仍要让NPC的 hidden_agenda 在其言行中有所体现。")
         appendLine()
+        append(buildSkillsPrompt())
         appendLine("【背景音乐BGM点播】")
         appendLine("你可以根据当前剧情氛围点播背景音乐。可用的BGM关键词如下：")
         val bgmKeywords = BgmTrack.availableKeywords(Lang.isEnglish())
@@ -1056,6 +1059,38 @@ class AIService(
         appendLine("- 每次回复都要推动剧情发展")
         appendLine("- attributes只返回变化的属性，引擎会保留其他属性不变")
         appendLine("- 如需调整属性体系（增删改类目），使用 game.attribute_categories，但需谨慎并有充分剧情理由")
+    }
+
+    /**
+     * 把用户加载的技能注入 system prompt。
+     * 只给出 name/description 的调用清单 + 全部技能正文，要求模型在推理中
+     * 按场景匹配后显式“调用技能”，并遵守其指令；未调用则不得提及技能存在。
+     */
+    private fun buildSkillsPrompt(): String {
+        val enabledSkills = skills.filter { it.enabled }
+        if (enabledSkills.isEmpty()) return ""
+        return buildString {
+            appendLine()
+            appendLine("【技能库 Skills】")
+            appendLine("你拥有一组可调用的技能。技能不会自动生效，你必须像调用工具一样主动决定是否使用：")
+            appendLine("1. 每轮开始写作前，先判断本轮场景、剧情与哪些技能的 description 匹配。")
+            appendLine("2. 若匹配，先在内部推理（思考过程）中明确写出「调用技能：<技能名>」，然后严格遵循该技能的全部指令来组织本轮内容。")
+            appendLine("3. 不匹配的技能不要调用；无论是否调用，都不要在 narrative / dialogue / choices 中提及技能、指令或“正在使用技能”，玩家不应感知到技能的存在。")
+            appendLine("4. 技能只能影响 narrative / dialogue / choices 的内容与风格，不得改变上面的 JSON 输出格式、字段名和状态更新协议；冲突时以输出协议为准。")
+            appendLine("5. 多个技能同时命中时可以一起调用，优先级：输出协议 > 世界观与角色设定 > 技能。")
+            appendLine()
+            appendLine("可用技能：")
+            enabledSkills.forEach { skill ->
+                appendLine("- ${skill.name}：${skill.description.ifBlank { "无描述" }}")
+            }
+            appendLine()
+            appendLine("【技能内容】")
+            enabledSkills.forEach { skill ->
+                appendLine("## ${skill.name}")
+                appendLine(skill.content)
+                appendLine()
+            }
+        }
     }
 
     private fun buildWorldRulesPrompt(
